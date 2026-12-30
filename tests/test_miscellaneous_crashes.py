@@ -41,3 +41,21 @@ def test_non_ascii_logs_stderr_bytes(pytester):
     pytester.makefile(".yml", test_non_ascii=test)
     result = pytester.runpytest("--stderr-bytes", "7")
     assert result.ret == ExitCode.TESTS_FAILED
+
+
+def test_empty_yaml_file_does_not_crash(pytester):
+    pytester.makefile(".yml", test_empty="")
+    pytester.makefile(".yml", test_comments="# only a comment\n")
+    result = pytester.runpytest()
+    assert result.ret == ExitCode.NO_TESTS_COLLECTED
+
+
+def test_empty_yaml_file_alongside_valid_workflow(pytester):
+    pytester.makefile(".yml", test_empty="")
+    valid = textwrap.dedent("""
+    - name: simple echo
+      command: echo hello
+    """)
+    pytester.makefile(".yml", test_valid=valid)
+    result = pytester.runpytest()
+    assert result.ret == ExitCode.OK

@@ -340,6 +340,9 @@ class YamlFile(pytest.File):
         with self.fspath.open() as yaml_file:
             schema = yaml.safe_load(yaml_file)
 
+        if schema is None:
+            return []
+
         # from_parent calls the __init__ constructor indirectly. It is
         # important to name the arguments in from_parent so the __init__
         # constructor is called correctly.
